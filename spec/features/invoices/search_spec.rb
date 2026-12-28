@@ -7,11 +7,12 @@ feature 'Invoices:' do
 
     FactoryBot.create(:invoice,
         name: 'Paul',
-        issue_date: '2017-01-06')
+        issue_date: '2017-01-06',
+        meta_attributes: {"client's label" => "O'Brien 100Xpaid"})
     FactoryBot.create(:invoice,
         name: 'Pete',
         issue_date: '2016-01-06',
-        meta_attributes: '{"mykey":"myvalue"}')
+        meta_attributes: {"mykey" => "myvalue", "client's label" => "O'Brien 100%_paid"})
   end
 
   scenario 'searches right with terms', js: true do
@@ -44,6 +45,16 @@ feature 'Invoices:' do
     expect(page).not_to have_content 'Paul'
 
     visit invoices_path(meta: 'mykey:myvalue')
+    expect(page).to have_content 'Pete'
+    expect(page).not_to have_content 'Paul'
+  end
+
+  scenario 'treats apostrophes and LIKE wildcards in metadata filters as literal text' do
+    visit invoices_path(meta: "O'Brien 100%_paid")
+    expect(page).to have_content 'Pete'
+    expect(page).not_to have_content 'Paul'
+
+    visit invoices_path(meta: "client's label:O'Brien 100%_paid")
     expect(page).to have_content 'Pete'
     expect(page).not_to have_content 'Paul'
   end

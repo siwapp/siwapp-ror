@@ -37,18 +37,17 @@ class CommonsController < ApplicationController
     # If there is meta param, it's allowed filtering by meta_attributes
     # the format is:
     #   key1:value1,key2:value2
-    #   key1, ... (if you only search for invoices having key1 no matter value)
+    #   term, ... (case-insensitive substring in the metadata JSON)
     if params[:meta]
-      conditions = []
       params[:meta].split(',').each do |condition_string|
         condition_list = condition_string.split ':'
         if condition_list.length == 1
-          conditions.push("meta_attributes::text ilike '%#{condition_list[0]}%'")
+          term = ActiveRecord::Base.sanitize_sql_like(condition_list[0])
+          @results = @results.where("meta_attributes::text ILIKE ?", "%#{term}%")
         elsif condition_list.length == 2
-          conditions.push("meta_attributes->>'#{condition_list[0]}'='#{condition_list[1]}'")
+          @results = @results.where("meta_attributes->>? = ?", condition_list[0], condition_list[1])
         end
       end
-      @results = @results.where(conditions.join(" and "))
     end
 
     set_listing @results.paginate(page: params[:page], per_page: 20)
