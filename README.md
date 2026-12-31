@@ -1,7 +1,6 @@
 # Siwapp
 
-[!WARNING]
-No longer maintained.
+**WARNING:** No longer maintained.
 
 [![Build Status](https://travis-ci.org/siwapp/siwapp.svg?branch=master)](https://travis-ci.org/siwapp/siwapp)
 
